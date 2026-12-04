@@ -1,0 +1,373 @@
+// SideComment — 유튜브 영상을 보면서 댓글을 계속 볼 수 있게 한다.
+//
+// 일반 영상(/watch), 창 너비에 따라:
+//   - side : 유튜브가 두 열일 때. 댓글을 오른쪽 열 맨 위 패널로 옮긴다.
+//   - push : 유튜브가 한 열로 바뀌어도 PUSH_MIN 이상이면, 페이지를 왼쪽으로 밀고
+//            오른쪽에 고정 댓글 패널을 붙인다. 영상은 남은 너비에 맞춰 줄어든다.
+//   - tabs : 그보다 좁으면 영상 바로 밑에 [영상정보 | 댓글 | 영상] 탭을 둔다.
+// 쇼츠(/shorts): 댓글 패널을 자동으로 열고, 좁은 화면에서도 가운데 팝업 대신
+//   오른쪽에 붙여 쇼츠를 옆으로 민다.
+// 끄면 옮겼던 것을 모두 원래 자리로 돌려놓는다.
+
+const PUSH_MIN = 640;   // 이보다 좁으면 옆에 둘 자리가 없다고 보고 탭으로 바꾼다.
+const SHORTS_MIN = 640; // 쇼츠도 이보다 좁으면 유튜브 기본(가운데 팝업)으로 둔다.
+
+const SIDE_ID = 'sc-side';
+const PUSH_ID = 'sc-push';
+const TABS_ID = 'sc-tabs';
+
+const root = document.documentElement;
+const $ = (sel) => document.querySelector(sel);
+const isWatchPage = () => location.pathname === '/watch';
+const isShortsPage = () => location.pathname.startsWith('/shorts/');
+const getFlexy = () => $('ytd-watch-flexy');
+const getSecondary = () => $('ytd-watch-flexy #secondary-inner') || $('ytd-watch-flexy #secondary');
+
+// 옮길 수 있는 부분들. 순서가 곧 탭 순서다.
+const PARTS = [
+  { key: 'info', label: '영상정보', find: () => $('ytd-watch-flexy ytd-watch-metadata') },
+  // push 모드에서는 댓글이 ytd-watch-flexy 밖(body의 고정 패널)에 있으므로 거기부터 찾는다.
+  { key: 'comments', label: '댓글', find: () => $(`#${PUSH_ID} ytd-comments#comments`) || $('ytd-watch-flexy ytd-comments#comments') },
+  { key: 'videos', label: '영상', find: () => $('ytd-watch-flexy #related') },
+];
+const COMMENTS = PARTS[1];
+
+let enabled = true;
+let activeTab = 'comments';
+let mode = 'none'; // 'none' | 'side' | 'push' | 'tabs'
+let retryTimer = null;
+let flexyObserver = null;
+
+const isFullscreen = () => !!getFlexy()?.hasAttribute('fullscreen');
+const isTwoColumns = () => !!getFlexy()?.hasAttribute('is-two-columns_');
+
+// 오른쪽 패널 너비: 창의 38%, 300~420px.
+const panelWidth = () => Math.round(Math.min(420, Math.max(300, window.innerWidth * 0.38)));
+
+function wantedWatchMode() {
+  if (isTwoColumns()) return 'side';
+  return window.innerWidth >= PUSH_MIN ? 'push' : 'tabs';
+}
+
+// ---- 옮기기 / 되돌리기 ---------------------------------------------------
+
+function ourRoots() {
+  return [SIDE_ID, PUSH_ID, TABS_ID].map((id) => document.getElementById(id)).filter(Boolean);
+}
+
+// 원래 자리에 표시를 남겨 두고 container로 옮긴다.
+function capture(part, container) {
+  const el = part.find();
+  if (!el) return false;
+  if (el.parentElement !== container) {
+    const phId = `sc-ph-${part.key}`;
+    if (!document.getElementById(phId)) {
+      const ph = document.createElement('span');
+      ph.id = phId;
+      ph.hidden = true;
+      el.before(ph);
+    }
+    container.appendChild(el);
+  }
+  return true;
+}
+
+// 우리 패널 안에 있으면 표시해 둔 자리로 돌려놓는다.
+// (유튜브가 이미 다른 곳으로 옮겼다면 그대로 둔다.)
+function release(part) {
+  const el = part.find();
+  const ph = document.getElementById(`sc-ph-${part.key}`);
+  const ours = el && ourRoots().some((r) => r.contains(el));
+  if (ours) {
+    if (ph) ph.replaceWith(el);
+    else $('ytd-watch-flexy #below')?.appendChild(el);
+  }
+  ph?.remove();
+}
+
+function releaseAll() {
+  PARTS.forEach(release);
+  ourRoots().forEach((r) => r.remove());
+  if (root.classList.contains('sc-push')) {
+    root.classList.remove('sc-push');
+    window.dispatchEvent(new Event('resize')); // 유튜브가 영상 크기를 다시 계산하게 한다.
+  }
+  mode = 'none';
+}
+
+// ---- 댓글 패널 (side, push 공용) -------------------------------------------
+
+function buildCommentPanel(id) {
+  const panel = document.createElement('div');
+  panel.id = id;
+  panel.className = 'sc-panel';
+
+  const header = document.createElement('div');
+  header.className = 'sc-header';
+
+  const title = document.createElement('span');
+  title.textContent = '댓글';
+
+  const close = document.createElement('button');
+  close.className = 'sc-close';
+  close.type = 'button';
+  close.title = '댓글을 원래 자리로 (확장 아이콘을 누르면 다시 켜짐)';
+  close.textContent = '끄기';
+  close.addEventListener('click', () => chrome.storage.local.set({ enabled: false }));
+
+  header.append(title, close);
+
+  const body = document.createElement('div');
+  body.className = 'sc-body';
+
+  panel.append(header, body);
+  return panel;
+}
+
+// ---- side: 유튜브 두 열일 때 오른쪽 열 맨 위 -------------------------------
+
+function sideMode() {
+  const secondary = getSecondary();
+  if (!secondary || !COMMENTS.find()) return false;
+
+  let panel = document.getElementById(SIDE_ID);
+  if (!panel) panel = buildCommentPanel(SIDE_ID);
+  if (panel.parentElement !== secondary) secondary.prepend(panel);
+  return capture(COMMENTS, panel.querySelector('.sc-body'));
+}
+
+// ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------
+
+function pushMode() {
+  if (!COMMENTS.find()) return false;
+
+  let panel = document.getElementById(PUSH_ID);
+  if (!panel) {
+    panel = buildCommentPanel(PUSH_ID);
+    document.body.appendChild(panel);
+  }
+  root.classList.add('sc-push');
+  sizePush(true);
+  return capture(COMMENTS, panel.querySelector('.sc-body'));
+}
+
+// 패널 너비만큼 페이지를 밀고, 영상 높이를 남은 너비의 16:9로 맞춘다.
+function sizePush(force) {
+  if (mode !== 'push') return;
+  const w = panelWidth();
+  const changed = root.style.getPropertyValue('--sc-w') !== `${w}px`;
+  root.style.setProperty('--sc-w', `${w}px`);
+  root.style.setProperty('--sc-top', `${$('#masthead-container')?.offsetHeight || 56}px`);
+
+  const fb = $('ytd-watch-flexy #full-bleed-container');
+  if (fb) {
+    const h = Math.min(fb.getBoundingClientRect().width * 9 / 16, window.innerHeight * 0.75);
+    root.style.setProperty('--sc-player-h', `${Math.round(h)}px`);
+  }
+  if (changed || force) window.dispatchEvent(new Event('resize'));
+}
+
+// ---- tabs: 아주 좁을 때 영상 밑 탭 ----------------------------------------
+
+function buildTabs() {
+  const panel = document.createElement('div');
+  panel.id = TABS_ID;
+
+  const bar = document.createElement('div');
+  bar.className = 'sc-tabbar';
+  bar.setAttribute('role', 'tablist');
+
+  const body = document.createElement('div');
+  body.className = 'sc-tabbody';
+
+  for (const part of PARTS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sc-tab';
+    btn.dataset.key = part.key;
+    btn.setAttribute('role', 'tab');
+    btn.textContent = part.label;
+    btn.addEventListener('click', () => selectTab(part.key, true));
+    bar.appendChild(btn);
+
+    const pane = document.createElement('div');
+    pane.className = 'sc-pane';
+    pane.dataset.key = part.key;
+    pane.setAttribute('role', 'tabpanel');
+    body.appendChild(pane);
+  }
+
+  panel.append(bar, body);
+  return panel;
+}
+
+function selectTab(key, save) {
+  activeTab = key;
+  const panel = document.getElementById(TABS_ID);
+  if (panel) {
+    panel.querySelectorAll('.sc-tab').forEach((b) => {
+      const on = b.dataset.key === key;
+      b.classList.toggle('sc-active', on);
+      b.setAttribute('aria-selected', on);
+    });
+    panel.querySelectorAll('.sc-pane').forEach((p) => {
+      p.hidden = p.dataset.key !== key;
+    });
+    panel.querySelector('.sc-tabbody').scrollTop = 0;
+  }
+  if (save) chrome.storage.local.set({ activeTab: key });
+}
+
+// 탭 패널이 영상 밑에서 화면 아래 끝까지 딱 차도록 높이를 맞춘다.
+function sizeTabs() {
+  const panel = document.getElementById(TABS_ID);
+  if (!panel) return;
+  const top = panel.getBoundingClientRect().top + window.scrollY;
+  panel.style.height = `${Math.max(240, window.innerHeight - top - 8)}px`;
+}
+
+function tabsMode() {
+  const below = $('ytd-watch-flexy #below');
+  if (!below) return false;
+
+  let panel = document.getElementById(TABS_ID);
+  if (!panel) panel = buildTabs();
+  if (panel.parentElement !== below) below.prepend(panel);
+
+  let all = true;
+  for (const part of PARTS) {
+    const pane = panel.querySelector(`.sc-pane[data-key="${part.key}"]`);
+    if (!capture(part, pane)) all = false;
+  }
+  selectTab(activeTab, false);
+  sizeTabs();
+  return all;
+}
+
+// ---- 쇼츠 ----------------------------------------------------------------
+
+let shortsOpenedFor = '';
+let shortsClickedAt = 0;
+
+function shortsPanel() {
+  return $('ytd-engagement-panel-section-list-renderer[target-id="engagement-panel-comments-section"]');
+}
+
+function isOnScreen(el) {
+  const r = el.getBoundingClientRect();
+  return r.width > 0 && r.top >= 0 && r.bottom <= window.innerHeight;
+}
+
+// 지금 보이는 쇼츠의 댓글 버튼.
+function shortsCommentButton() {
+  const candidates = [
+    ...document.querySelectorAll('ytd-shorts #comments-button button, ytd-shorts reel-action-bar-view-model button'),
+  ];
+  return candidates.find((b) =>
+    (b.closest('#comments-button') || /댓글|comment/i.test(b.getAttribute('aria-label') || '')) && isOnScreen(b),
+  );
+}
+
+// 댓글 패널이 열려 있으면 true. 닫혀 있으면 한 번 눌러서 연다.
+function openShortsComments() {
+  if (shortsPanel()?.getAttribute('visibility') === 'ENGAGEMENT_PANEL_VISIBILITY_EXPANDED') return true;
+  if (Date.now() - shortsClickedAt < 1500) return false; // 방금 눌렀으면 열릴 때까지 기다린다.
+  const btn = shortsCommentButton();
+  if (btn) {
+    btn.click();
+    shortsClickedAt = Date.now();
+  }
+  return false;
+}
+
+function sizeShorts() {
+  const on = isShortsPage() && enabled && window.innerWidth >= SHORTS_MIN;
+  root.classList.toggle('sc-shorts', on);
+  if (on) {
+    root.style.setProperty('--sc-w', `${panelWidth()}px`);
+    root.style.setProperty('--sc-top', `${$('#masthead-container')?.offsetHeight || 56}px`);
+  }
+}
+
+function shortsMode() {
+  sizeShorts();
+  // 쇼츠마다 한 번씩만 자동으로 연다. (사용자가 닫으면 그 쇼츠에서는 다시 열지 않는다.)
+  if (shortsOpenedFor === location.pathname) return true;
+  if (openShortsComments()) {
+    shortsOpenedFor = location.pathname;
+    return true;
+  }
+  return false;
+}
+
+// ---- 적용 ----------------------------------------------------------------
+
+// 유튜브는 페이지를 늦게 그리므로, 요소가 다 생길 때까지 잠깐 다시 시도한다.
+function retry(run) {
+  if (run()) return;
+  let tries = 0;
+  retryTimer = setInterval(() => {
+    if (run() || ++tries > 40) clearInterval(retryTimer);
+  }, 250);
+}
+
+function apply() {
+  clearInterval(retryTimer);
+  sizeShorts();
+
+  if (!enabled) return releaseAll();
+
+  if (isShortsPage()) {
+    releaseAll();
+    return retry(shortsMode);
+  }
+
+  if (!isWatchPage()) return releaseAll();
+
+  watchLayout();
+  if (isFullscreen()) return; // 전체 화면에서는 그대로 둔다.
+
+  const want = wantedWatchMode();
+  if (mode !== want) releaseAll();
+  mode = want;
+  retry({ side: sideMode, push: pushMode, tabs: tabsMode }[want]);
+}
+
+// 창 크기·전체 화면이 바뀌어 유튜브 레이아웃이 달라지면 다시 판단한다.
+function watchLayout() {
+  const flexy = getFlexy();
+  if (!flexy || flexyObserver) return;
+  flexyObserver = new MutationObserver(() => {
+    if (enabled && isWatchPage()) apply();
+  });
+  flexyObserver.observe(flexy, { attributes: true, attributeFilter: ['is-two-columns_', 'fullscreen'] });
+}
+
+let resizeFrame = 0;
+window.addEventListener('resize', () => {
+  cancelAnimationFrame(resizeFrame);
+  resizeFrame = requestAnimationFrame(() => {
+    if (!enabled) return;
+    if (isShortsPage()) return sizeShorts();
+    if (!isWatchPage() || isFullscreen()) return;
+    if (mode !== wantedWatchMode()) return apply();
+    if (mode === 'push') sizePush(false);
+    if (mode === 'tabs') sizeTabs();
+  });
+});
+
+chrome.storage.local.get(['enabled', 'activeTab']).then((saved) => {
+  enabled = saved.enabled ?? true;
+  if (PARTS.some((p) => p.key === saved.activeTab)) activeTab = saved.activeTab;
+  apply();
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === 'local' && 'enabled' in changes) {
+    enabled = changes.enabled.newValue;
+    apply();
+  }
+});
+
+// 유튜브는 페이지를 새로 불러오지 않고 이동(SPA)하므로 이동이 끝날 때마다 다시 적용한다.
+document.addEventListener('yt-navigate-finish', apply);
