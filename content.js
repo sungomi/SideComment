@@ -15,6 +15,7 @@ const SHORTS_MIN = 640; // 쇼츠도 이보다 좁으면 유튜브 기본(가운
 const SIDE_ID = 'sc-side';
 const PUSH_ID = 'sc-push';
 const TABS_ID = 'sc-tabs';
+const RELATED_ID = 'sc-related'; // side 모드에서 추천 영상을 영상 제목 밑으로 옮겨 담는 곳
 
 const root = document.documentElement;
 const $ = (sel) => document.querySelector(sel);
@@ -51,7 +52,14 @@ function wantedWatchMode() {
 // ---- 옮기기 / 되돌리기 ---------------------------------------------------
 
 function ourRoots() {
-  return [SIDE_ID, PUSH_ID, TABS_ID].map((id) => document.getElementById(id)).filter(Boolean);
+  return [SIDE_ID, PUSH_ID, TABS_ID, RELATED_ID].map((id) => document.getElementById(id)).filter(Boolean);
+}
+
+// 유튜브가 지금 레이아웃에서 그 부분을 두는 곳.
+// 추천 영상은 두 열이면 오른쪽 열, 한 열이면 영상 밑. 나머지는 늘 영상 밑.
+function homeFor(part) {
+  if (part.key === 'videos' && isTwoColumns()) return getSecondary();
+  return $('ytd-watch-flexy #below');
 }
 
 // 원래 자리에 표시를 남겨 두고 container로 옮긴다.
@@ -71,15 +79,17 @@ function capture(part, container) {
   return true;
 }
 
-// 우리 패널 안에 있으면 표시해 둔 자리로 돌려놓는다.
+// 우리 패널 안에 있으면 원래 자리로 돌려놓는다. 표시해 둔 자리가 지금 레이아웃과
+// 맞지 않으면(예: 창을 줄이는 사이 두 열 → 한 열) 지금 레이아웃의 자리로 보낸다.
 // (유튜브가 이미 다른 곳으로 옮겼다면 그대로 둔다.)
 function release(part) {
   const el = part.find();
   const ph = document.getElementById(`sc-ph-${part.key}`);
   const ours = el && ourRoots().some((r) => r.contains(el));
   if (ours) {
-    if (ph) ph.replaceWith(el);
-    else $('ytd-watch-flexy #below')?.appendChild(el);
+    const home = homeFor(part);
+    if (ph && home?.contains(ph)) ph.replaceWith(el);
+    else home?.appendChild(el);
   }
   ph?.remove();
 }
@@ -133,8 +143,20 @@ function sideMode() {
   let panel = document.getElementById(SIDE_ID);
   if (!panel) panel = buildCommentPanel(SIDE_ID);
   if (panel.parentElement !== secondary) secondary.prepend(panel);
-  root.classList.add('sc-side'); // 영상 고정 (styles.css)
-  return capture(COMMENTS, panel.querySelector('.sc-body'));
+  root.classList.add('sc-side'); // 영상·댓글 고정 (styles.css)
+  const commentsOk = capture(COMMENTS, panel.querySelector('.sc-body'));
+
+  // 오른쪽 열은 댓글이 차지하므로, 추천 영상은 왼쪽 영상 제목 밑으로 옮긴다.
+  const below = $('ytd-watch-flexy #below');
+  let related = document.getElementById(RELATED_ID);
+  if (!related) {
+    related = document.createElement('div');
+    related.id = RELATED_ID;
+  }
+  if (below && related.parentElement !== below) below.appendChild(related);
+  const videosOk = !!below && capture(PARTS[2], related);
+
+  return commentsOk && videosOk;
 }
 
 // ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------

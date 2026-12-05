@@ -45,11 +45,34 @@
 }
 
 /* ---- side: 유튜브 두 열일 때 오른쪽 열 맨 위 ---- */
+/* 댓글 패널도 오른쪽에 고정. 오른쪽 열을 왼쪽 열 높이만큼 늘려야 끝까지 유지된다. */
 #sc-side {
-  height: calc(100vh - var(--ytd-masthead-height, 56px) - 48px);
+  position: sticky;
+  top: calc(var(--ytd-masthead-height, 56px) + 12px);
+  height: calc(100vh - var(--ytd-masthead-height, 56px) - 24px);
   min-height: 320px;
   margin-bottom: 16px;
   border-radius: 12px;
+}
+
+html.sc-side ytd-watch-flexy[is-two-columns_] #secondary-inner {
+  height: 100% !important;
+}
+
+/* 영상 제목 밑으로 옮긴 추천 영상: 넓은 공간이라 두 줄 격자로 */
+#sc-related {
+  margin-top: 16px;
+}
+
+#sc-related ytd-item-section-renderer > #contents {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+  column-gap: 16px;
+  align-items: start;
+}
+
+#sc-related ytd-item-section-renderer > #contents > ytd-continuation-item-renderer {
+  grid-column: 1 / -1;
 }
 
 /* 영상을 위에 고정하고, 오른쪽 추천 영상과 영상 밑 정보만 스크롤되게 한다.
