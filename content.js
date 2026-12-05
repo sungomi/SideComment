@@ -40,6 +40,7 @@ let activeTab = 'comments';
 let mode = 'none'; // 'none' | 'side' | 'push' | 'tabs'
 let retryTimer = null;
 let flexyObserver = null;
+let playerObserver = null; // side 모드: 영상 크기가 바뀌면 댓글 패널 높이를 맞춘다
 
 const isFullscreen = () => !!getFlexy()?.hasAttribute('fullscreen');
 const isTwoColumns = () => !!getFlexy()?.hasAttribute('is-two-columns_');
@@ -105,6 +106,8 @@ function releaseAll() {
   PARTS.forEach(release);
   ourRoots().forEach((r) => r.remove());
   root.classList.remove('sc-side');
+  playerObserver?.disconnect();
+  playerObserver = null;
   if (root.classList.contains('sc-push')) {
     root.classList.remove('sc-push');
     window.dispatchEvent(new Event('resize')); // 유튜브가 영상 크기를 다시 계산하게 한다.
@@ -151,7 +154,25 @@ function sideMode() {
   if (!panel) panel = buildCommentPanel(SIDE_ID);
   if (panel.parentElement !== secondary) secondary.prepend(panel);
   root.classList.add('sc-side'); // 왼쪽·오른쪽 따로 스크롤 (styles.css)
+
+  // 댓글 패널 높이를 영상 높이에 맞춘다. 그래야 패널 밑에 추천 영상이 보이고,
+  // 패널 밖(오른쪽 열)에서 스크롤할 자리가 생긴다.
+  const player = $('ytd-watch-flexy #player');
+  if (player && !playerObserver) {
+    playerObserver = new ResizeObserver(sizeSide);
+    playerObserver.observe(player);
+  }
+  sizeSide();
+
   return capture(COMMENTS, panel.querySelector('.sc-body'));
+}
+
+function sizeSide() {
+  const panel = document.getElementById(SIDE_ID);
+  if (!panel) return;
+  const h = $('ytd-watch-flexy #player')?.getBoundingClientRect().height || 0;
+  // 영화관 모드에서는 영상이 이 열 밖에 있어 높이가 0이다. 그때는 CSS 기본 높이를 쓴다.
+  panel.style.height = h > 0 ? `${Math.round(h)}px` : '';
 }
 
 // ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------

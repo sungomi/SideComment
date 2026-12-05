@@ -45,9 +45,10 @@
 }
 
 /* ---- side: 유튜브 두 열일 때 오른쪽 열 맨 위 (추천 영상은 그 밑에 그대로) ---- */
+/* 높이는 content.js가 영상 높이에 맞춰 덮어쓴다. 아래 값은 영화관 모드 등에서 쓰는 기본값. */
 #sc-side {
   height: calc(100vh - var(--ytd-masthead-height, 56px) - 48px);
-  min-height: 320px;
+  min-height: 240px;
   margin-bottom: 16px;
   border-radius: 12px;
 }
