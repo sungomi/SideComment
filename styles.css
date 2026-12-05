@@ -67,10 +67,26 @@ html.sc-push ytd-app {
   margin-right: var(--sc-w, 340px) !important;
 }
 
+/* 영상은 위에 고정하고, 그 밑(영상정보·추천 영상)만 영상 아래로 스크롤되게 한다. */
 html.sc-push ytd-watch-flexy #full-bleed-container {
+  position: sticky !important;
+  top: var(--sc-top, 56px) !important;
+  z-index: 5 !important;
   height: var(--sc-player-h) !important;
   min-height: 0 !important;
   max-height: none !important;
+  background: #000;
+}
+
+/* 유튜브가 이 열에 최소 너비를 걸어 두어 좁아진 공간에서 양옆이 잘리므로 풀어 준다. */
+html.sc-push ytd-watch-flexy #primary {
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: auto !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  padding: 0 12px !important;
+  box-sizing: border-box !important;
 }
 
 /* ---- tabs: 아주 좁을 때 영상 밑 [영상정보 | 댓글 | 영상] ---- */
