@@ -1,40 +1,82 @@
-# SideComment
+<p align="center">
+  <img src="icons/icon128.png" width="96" alt="SideComment icon">
+</p>
 
-유튜브 영상을 보면서 댓글을 계속 볼 수 있게 해 주는 크롬 확장 프로그램입니다.
+<h1 align="center">SideComment</h1>
 
-## 설치 (개발자 모드)
+<p align="center">
+  Read YouTube comments while you watch.<br>
+  유튜브 영상을 보면서 댓글을 계속 볼 수 있게 해 주는 크롬 확장 프로그램
+</p>
 
-1. 크롬 주소창에 `chrome://extensions` 입력
-2. 오른쪽 위 **개발자 모드** 켜기
-3. **압축해제된 확장 프로그램을 로드합니다** → `C:\ChromeExt\SideComment` 폴더 선택
-4. 유튜브 영상 페이지를 열거나 새로고침
+<p align="center">
+  <a href="#english">English</a> · <a href="#한국어">한국어</a>
+</p>
 
-## 사용법
+---
 
-- **넓은 화면:** 댓글이 오른쪽 열 맨 위 패널에 나타납니다. 패널 안에서 스크롤하면 댓글이 더 불러와집니다.
-  패널의 **아래로 ↓** 버튼을 누르면 확장이 꺼지고 댓글이 원래 자리로 돌아갑니다.
-- **좁은 화면:** 영상 바로 밑에 **영상정보 | 댓글 | 영상** 탭이 생깁니다. 고른 것 하나만 화면 아래 끝까지 채워
-  보여 주고 그 안에서만 스크롤되므로, 영상을 보면서 계속 읽을 수 있습니다. 마지막으로 고른 탭을 기억합니다.
-- **중간 너비 화면:** 유튜브가 한 열로 바뀌어도 창이 640px 이상이면 페이지를 왼쪽으로 밀고 오른쪽에 댓글을 고정합니다.
-  영상은 남은 너비에 맞춰 줄어듭니다. 640px보다 좁을 때만 위의 탭 방식으로 바뀝니다.
-- **좁은 창 + 영화관 모드:** 영상을 옆으로 밀지 않고 크게 보여 주고, 댓글은 영상 바로 밑 탭으로 내립니다.
-- **쇼츠:** 댓글 패널을 자동으로 열고, 좁은 화면에서도 가운데 팝업 대신 오른쪽에 붙여 줍니다.
-- **영상 고정:** 넓은 화면과 중간 너비에서는 영상이 화면 위에 고정되고, 그 밑의 내용과 추천 영상만 스크롤됩니다.
-- 창 크기를 바꾸면 방식이 자동으로 바뀝니다.
-- 툴바의 확장 아이콘을 누르면 켜기/끄기가 바뀝니다. 꺼져 있으면 아이콘에 `OFF`가 표시됩니다.
+## English
 
-## 파일
+No more scrolling down to read comments and back up to see the video.
+SideComment keeps the video and the comments on one screen, and adapts to the width of your window.
 
-| 파일 | 하는 일 |
+### Features
+
+| Window | What you get |
 |---|---|
-| `manifest.json` | 확장 설정 (Manifest V3) |
-| `content.js` | 유튜브 페이지에서 댓글·영상정보·추천영상을 옮기고 되돌림 |
-| `styles.css` | 옆 패널, 탭 모양 |
-| `background.js` | 아이콘 클릭 시 켜기/끄기, OFF 배지 |
-| `icons/` | 확장 아이콘 (16·32·48·128) |
+| **Wide** | Comments sit in a panel on the right. The video stays pinned at the top, and related videos move below the title in a two-column grid. |
+| **Medium** | Even after YouTube switches to a single column, the page is pushed aside and comments stay pinned on the right. The video shrinks to fit. |
+| **Narrow** | A slim **Info · Comments · Videos** tab bar appears right below the video. |
+| **Medium + theater mode** | The video goes full width and comments move to the tabs right below it. |
+| **Shorts** | Comments open automatically and stay on the right instead of a centered popup. |
 
-## 고칠 때
+- Click the toolbar icon to turn it on or off. When it's off, everything goes back to where YouTube put it.
+- The interface follows your browser language (English and Korean).
 
-유튜브가 화면 구조를 바꾸면 `content.js` 위쪽의 `PARTS` 선택자(`ytd-watch-metadata`, `ytd-comments#comments`, `#related`)와
-`#secondary-inner`, `#below`부터 확인하세요.
-코드를 고친 뒤에는 `chrome://extensions`에서 새로고침 아이콘을 누르고 유튜브 탭도 새로고침해야 반영됩니다.
+### Install
+
+Install SideComment from the **Chrome Web Store**.
+
+### Privacy
+
+SideComment collects no personal data and talks to no server.
+It only stores its on/off state and your last selected tab on your device.
+See the [privacy policy](PRIVACY.md).
+
+### Feedback
+
+Found a bug or have an idea? [Open an issue](https://github.com/sungomi/SideComment/issues).
+
+---
+
+## 한국어
+
+댓글을 보려고 스크롤을 내렸다가 영상을 보려고 다시 올릴 필요가 없습니다.
+SideComment는 영상과 댓글을 한 화면에 함께 두고, 창 너비에 맞춰 배치를 바꿉니다.
+
+### 기능
+
+| 창 너비 | 동작 |
+|---|---|
+| **넓은 창** | 댓글이 오른쪽 패널에 고정됩니다. 영상은 위에 고정되고, 추천 영상은 제목 밑에 두 줄로 정리됩니다. |
+| **중간 너비** | 유튜브가 한 열로 바뀌어도 페이지를 왼쪽으로 밀고 오른쪽에 댓글을 고정합니다. 영상은 남은 너비에 맞춰 줄어듭니다. |
+| **좁은 창** | 영상 바로 밑에 **영상정보 · 댓글 · 영상** 탭이 생깁니다. |
+| **중간 너비 + 영화관 모드** | 영상을 가로로 크게 보여 주고, 댓글은 바로 밑 탭으로 내립니다. |
+| **쇼츠** | 댓글이 자동으로 열리고, 가운데 팝업 대신 오른쪽에 붙습니다. |
+
+- 툴바의 아이콘을 누르면 켜고 끌 수 있습니다. 끄면 모든 것이 유튜브 원래 자리로 돌아갑니다.
+- 화면 글자는 브라우저 언어(한국어·영어)를 따릅니다.
+
+### 설치
+
+**Chrome 웹 스토어**에서 SideComment를 설치하세요.
+
+### 개인정보
+
+SideComment는 개인정보를 수집하지 않고 어떤 서버와도 통신하지 않습니다.
+켜기/끄기 상태와 마지막으로 고른 탭만 기기 안에 저장합니다.
+자세한 내용은 [개인정보처리방침](PRIVACY.md)을 보세요.
+
+### 문의
+
+버그나 제안은 [이슈](https://github.com/sungomi/SideComment/issues)로 남겨 주세요.
