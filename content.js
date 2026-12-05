@@ -167,6 +167,24 @@ function sideMode() {
   return capture(COMMENTS, panel.querySelector('.sc-body'));
 }
 
+// 두 열 바깥 여백에서 휠을 굴려도 가까운 열이 스크롤되게 한다.
+// (#columns 밖 빈 곳은 스크롤할 대상이 없어서 휠이 그냥 버려진다)
+function sideWheel(e) {
+  if (!root.classList.contains('sc-side') || e.ctrlKey) return;
+  const flexy = $('ytd-watch-flexy');
+  if (!flexy || flexy.hasAttribute('theater') || !isTwoColumns()) return;
+  const t = e.target instanceof Element ? e.target : null;
+  if (!t || t.closest('#primary, #secondary, #masthead-container, ytd-popup-container, tp-yt-iron-dropdown, tp-yt-paper-dialog')) return;
+  const primary = $('ytd-watch-flexy #primary');
+  const secondary = getSecondary();
+  if (!primary || !secondary) return;
+  const target = e.clientX >= secondary.getBoundingClientRect().left ? secondary : primary;
+  const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * target.clientHeight : e.deltaY;
+  target.scrollBy({ top: dy, behavior: 'instant' });
+  e.preventDefault();
+}
+document.addEventListener('wheel', sideWheel, { passive: false });
+
 function sizeSide() {
   const panel = document.getElementById(SIDE_ID);
   if (!panel) return;

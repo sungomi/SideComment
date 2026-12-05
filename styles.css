@@ -67,7 +67,12 @@ html.sc-side ytd-watch-flexy[is-two-columns_]:not([theater]) #secondary {
   box-sizing: border-box !important;
   overflow-y: auto !important;
   overscroll-behavior: contain;
-  scrollbar-width: thin;
+  scrollbar-width: none; /* 열 스크롤바는 숨긴다. 댓글 패널의 스크롤바만 보인다. */
+}
+
+html.sc-side ytd-watch-flexy[is-two-columns_]:not([theater]) #primary::-webkit-scrollbar,
+html.sc-side ytd-watch-flexy[is-two-columns_]:not([theater]) #secondary::-webkit-scrollbar {
+  display: none;
 }
 
 /* ---- push: 페이지를 밀고 오른쪽에 고정 ---- */
