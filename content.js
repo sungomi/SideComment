@@ -104,6 +104,7 @@ function release(part) {
 function releaseAll() {
   PARTS.forEach(release);
   ourRoots().forEach((r) => r.remove());
+  root.classList.remove('sc-side');
   if (root.classList.contains('sc-push')) {
     root.classList.remove('sc-push');
     window.dispatchEvent(new Event('resize')); // 유튜브가 영상 크기를 다시 계산하게 한다.
@@ -149,6 +150,7 @@ function sideMode() {
   let panel = document.getElementById(SIDE_ID);
   if (!panel) panel = buildCommentPanel(SIDE_ID);
   if (panel.parentElement !== secondary) secondary.prepend(panel);
+  root.classList.add('sc-side'); // 왼쪽·오른쪽 따로 스크롤 (styles.css)
   return capture(COMMENTS, panel.querySelector('.sc-body'));
 }
 
