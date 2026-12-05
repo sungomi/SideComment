@@ -24,7 +24,7 @@ SideComment keeps the video and the comments on one screen, and adapts to the wi
 
 | Window | What you get |
 |---|---|
-| **Wide** | Comments sit in a panel on the right. The video stays pinned at the top, and related videos move below the title in a two-column grid. |
+| **Wide** | Comments sit in a scrollable panel at the top of the right column, with related videos below it. |
 | **Medium** | Even after YouTube switches to a single column, the page is pushed aside and comments stay pinned on the right. The video shrinks to fit. |
 | **Narrow** | A slim **Info · Comments · Videos** tab bar appears right below the video. |
 | **Medium + theater mode** | The video goes full width and comments move to the tabs right below it. |
@@ -58,7 +58,7 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창 너비에 �
 
 | 창 너비 | 동작 |
 |---|---|
-| **넓은 창** | 댓글이 오른쪽 패널에 고정됩니다. 영상은 위에 고정되고, 추천 영상은 제목 밑에 두 줄로 정리됩니다. |
+| **넓은 창** | 댓글이 오른쪽 열 맨 위의 스크롤 패널에 나타나고, 추천 영상은 그 밑에 그대로 있습니다. |
 | **중간 너비** | 유튜브가 한 열로 바뀌어도 페이지를 왼쪽으로 밀고 오른쪽에 댓글을 고정합니다. 영상은 남은 너비에 맞춰 줄어듭니다. |
 | **좁은 창** | 영상 바로 밑에 **영상정보 · 댓글 · 영상** 탭이 생깁니다. |
 | **중간 너비 + 영화관 모드** | 영상을 가로로 크게 보여 주고, 댓글은 바로 밑 탭으로 내립니다. |

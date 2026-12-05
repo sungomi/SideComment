@@ -16,7 +16,6 @@ const SHORTS_MIN = 640; // 쇼츠도 이보다 좁으면 유튜브 기본(가운
 const SIDE_ID = 'sc-side';
 const PUSH_ID = 'sc-push';
 const TABS_ID = 'sc-tabs';
-const RELATED_ID = 'sc-related'; // side 모드에서 추천 영상을 영상 제목 밑으로 옮겨 담는 곳
 
 const root = document.documentElement;
 const $ = (sel) => document.querySelector(sel);
@@ -60,7 +59,7 @@ function wantedWatchMode() {
 // ---- 옮기기 / 되돌리기 ---------------------------------------------------
 
 function ourRoots() {
-  return [SIDE_ID, PUSH_ID, TABS_ID, RELATED_ID].map((id) => document.getElementById(id)).filter(Boolean);
+  return [SIDE_ID, PUSH_ID, TABS_ID].map((id) => document.getElementById(id)).filter(Boolean);
 }
 
 // 유튜브가 지금 레이아웃에서 그 부분을 두는 곳.
@@ -105,7 +104,6 @@ function release(part) {
 function releaseAll() {
   PARTS.forEach(release);
   ourRoots().forEach((r) => r.remove());
-  root.classList.remove('sc-side');
   if (root.classList.contains('sc-push')) {
     root.classList.remove('sc-push');
     window.dispatchEvent(new Event('resize')); // 유튜브가 영상 크기를 다시 계산하게 한다.
@@ -151,20 +149,7 @@ function sideMode() {
   let panel = document.getElementById(SIDE_ID);
   if (!panel) panel = buildCommentPanel(SIDE_ID);
   if (panel.parentElement !== secondary) secondary.prepend(panel);
-  root.classList.add('sc-side'); // 영상·댓글 고정 (styles.css)
-  const commentsOk = capture(COMMENTS, panel.querySelector('.sc-body'));
-
-  // 오른쪽 열은 댓글이 차지하므로, 추천 영상은 왼쪽 영상 제목 밑으로 옮긴다.
-  const below = $('ytd-watch-flexy #below');
-  let related = document.getElementById(RELATED_ID);
-  if (!related) {
-    related = document.createElement('div');
-    related.id = RELATED_ID;
-  }
-  if (below && related.parentElement !== below) below.appendChild(related);
-  const videosOk = !!below && capture(PARTS[2], related);
-
-  return commentsOk && videosOk;
+  return capture(COMMENTS, panel.querySelector('.sc-body'));
 }
 
 // ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------
