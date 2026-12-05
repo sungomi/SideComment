@@ -4,7 +4,8 @@
 //   - side : 유튜브가 두 열일 때. 댓글을 오른쪽 열 맨 위 패널로 옮긴다.
 //   - push : 유튜브가 한 열로 바뀌어도 PUSH_MIN 이상이면, 페이지를 왼쪽으로 밀고
 //            오른쪽에 고정 댓글 패널을 붙인다. 영상은 남은 너비에 맞춰 줄어든다.
-//   - tabs : 그보다 좁으면 영상 바로 밑에 [영상정보 | 댓글 | 영상] 탭을 둔다.
+//   - tabs : 그보다 좁거나, 한 열에서 영화관 모드를 켜면 영상을 크게 두고
+//            바로 밑에 [영상정보 | 댓글 | 영상] 탭을 둔다.
 // 쇼츠(/shorts): 댓글 패널을 자동으로 열고, 좁은 화면에서도 가운데 팝업 대신
 //   오른쪽에 붙여 쇼츠를 옆으로 민다.
 // 끄면 옮겼던 것을 모두 원래 자리로 돌려놓는다.
@@ -40,12 +41,16 @@ let flexyObserver = null;
 
 const isFullscreen = () => !!getFlexy()?.hasAttribute('fullscreen');
 const isTwoColumns = () => !!getFlexy()?.hasAttribute('is-two-columns_');
+const isTheater = () => !!getFlexy()?.hasAttribute('theater');
 
 // 오른쪽 패널 너비: 창의 38%, 300~420px.
 const panelWidth = () => Math.round(Math.min(420, Math.max(300, window.innerWidth * 0.38)));
 
 function wantedWatchMode() {
   if (isTwoColumns()) return 'side';
+  // 좁은 창에서 영화관 모드를 켜면 영상을 옆으로 밀지 않고 크게 보여 주고,
+  // 댓글은 영상 바로 밑 탭으로 내린다.
+  if (isTheater()) return 'tabs';
   return window.innerWidth >= PUSH_MIN ? 'push' : 'tabs';
 }
 
@@ -352,7 +357,11 @@ function apply() {
   if (isFullscreen()) return; // 전체 화면에서는 그대로 둔다.
 
   const want = wantedWatchMode();
-  if (mode !== want) releaseAll();
+  if (mode !== want) {
+    releaseAll();
+    // 영화관 모드 때문에 탭으로 바뀐 거면 댓글 탭을 먼저 보여 준다.
+    if (want === 'tabs' && isTheater()) activeTab = 'comments';
+  }
   mode = want;
   retry({ side: sideMode, push: pushMode, tabs: tabsMode }[want]);
 }
@@ -364,7 +373,7 @@ function watchLayout() {
   flexyObserver = new MutationObserver(() => {
     if (enabled && isWatchPage()) apply();
   });
-  flexyObserver.observe(flexy, { attributes: true, attributeFilter: ['is-two-columns_', 'fullscreen'] });
+  flexyObserver.observe(flexy, { attributes: true, attributeFilter: ['is-two-columns_', 'fullscreen', 'theater'] });
 }
 
 let resizeFrame = 0;
