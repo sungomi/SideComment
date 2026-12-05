@@ -1,0 +1,34 @@
+{
+  "extName": {
+    "message": "SideComment",
+    "description": "Extension name. Keep it the same in every language."
+  },
+  "extDescription": {
+    "message": "Read YouTube comments while you watch: beside the video on wide screens, in tabs below it on narrow ones.",
+    "description": "Store summary, 132 characters max."
+  },
+  "actionTitle": {
+    "message": "Turn SideComment on/off",
+    "description": "Tooltip of the toolbar icon."
+  },
+  "tabInfo": {
+    "message": "Info",
+    "description": "Tab that shows the video title and description."
+  },
+  "tabComments": {
+    "message": "Comments",
+    "description": "Tab and panel title for comments."
+  },
+  "tabVideos": {
+    "message": "Videos",
+    "description": "Tab that shows related videos."
+  },
+  "turnOff": {
+    "message": "Off",
+    "description": "Button in the comments panel that turns the extension off."
+  },
+  "turnOffTitle": {
+    "message": "Put comments back (click the toolbar icon to turn on again)",
+    "description": "Tooltip of the Off button."
+  }
+}

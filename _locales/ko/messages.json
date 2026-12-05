@@ -1,0 +1,26 @@
+{
+  "extName": {
+    "message": "SideComment"
+  },
+  "extDescription": {
+    "message": "유튜브 영상을 보면서 댓글을 계속 볼 수 있게 해 줍니다. 넓은 화면에서는 옆에, 좁은 화면에서는 영상 밑 탭으로."
+  },
+  "actionTitle": {
+    "message": "SideComment 켜기/끄기"
+  },
+  "tabInfo": {
+    "message": "영상정보"
+  },
+  "tabComments": {
+    "message": "댓글"
+  },
+  "tabVideos": {
+    "message": "영상"
+  },
+  "turnOff": {
+    "message": "끄기"
+  },
+  "turnOffTitle": {
+    "message": "댓글을 원래 자리로 (확장 아이콘을 누르면 다시 켜짐)"
+  }
+}

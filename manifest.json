@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "SideComment",
+  "name": "__MSG_extName__",
   "version": "1.0.0",
-  "description": "유튜브 영상을 보면서 댓글을 계속 볼 수 있게 해 줍니다. 넓은 화면에서는 옆에, 좁은 화면에서는 영상 밑 탭으로.",
+  "description": "__MSG_extDescription__",
+  "default_locale": "en",
   "permissions": ["storage"],
   "icons": {
     "16": "icons/icon16.png",
@@ -11,7 +12,7 @@
     "128": "icons/icon128.png"
   },
   "action": {
-    "default_title": "SideComment 켜기/끄기",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon16.png",
       "32": "icons/icon32.png"

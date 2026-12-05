@@ -25,11 +25,14 @@ const isShortsPage = () => location.pathname.startsWith('/shorts/');
 const getFlexy = () => $('ytd-watch-flexy');
 const getSecondary = () => $('ytd-watch-flexy #secondary-inner') || $('ytd-watch-flexy #secondary');
 
+// 화면에 보이는 글자는 _locales/<언어>/messages.json에서 가져온다 (브라우저 언어에 맞춰짐).
+const t = (key) => chrome.i18n.getMessage(key);
+
 // 옮길 수 있는 부분들. 순서가 곧 탭 순서다.
 const PARTS = [
-  { key: 'info', label: '영상정보', find: () => $('ytd-watch-flexy ytd-watch-metadata') },
-  { key: 'comments', label: '댓글', find: () => $('ytd-watch-flexy ytd-comments#comments') },
-  { key: 'videos', label: '영상', find: () => $('ytd-watch-flexy #related') },
+  { key: 'info', label: t('tabInfo'), find: () => $('ytd-watch-flexy ytd-watch-metadata') },
+  { key: 'comments', label: t('tabComments'), find: () => $('ytd-watch-flexy ytd-comments#comments') },
+  { key: 'videos', label: t('tabVideos'), find: () => $('ytd-watch-flexy #related') },
 ];
 const COMMENTS = PARTS[1];
 
@@ -121,13 +124,13 @@ function buildCommentPanel(id) {
   header.className = 'sc-header';
 
   const title = document.createElement('span');
-  title.textContent = '댓글';
+  title.textContent = t('tabComments');
 
   const close = document.createElement('button');
   close.className = 'sc-close';
   close.type = 'button';
-  close.title = '댓글을 원래 자리로 (확장 아이콘을 누르면 다시 켜짐)';
-  close.textContent = '끄기';
+  close.title = t('turnOffTitle');
+  close.textContent = t('turnOff');
   close.addEventListener('click', () => chrome.storage.local.set({ enabled: false }));
 
   header.append(title, close);
