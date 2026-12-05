@@ -53,7 +53,7 @@
 }
 
 /* 왼쪽·오른쪽 열을 따로 스크롤한다. 페이지 전체는 움직이지 않고,
-   왼쪽은 영상이 위에 고정된 채 영상 밑 내용만, 오른쪽은 댓글·추천 영상만 스크롤된다.
+   왼쪽은 영상까지 통째로, 오른쪽은 댓글·추천 영상만 스크롤된다.
    (영화관 모드는 영상이 열 밖에 있어 제외) */
 html.sc-side ytd-watch-flexy[is-two-columns_]:not([theater]) #columns {
   height: calc(100vh - var(--ytd-masthead-height, 56px)) !important;
@@ -67,13 +67,6 @@ html.sc-side ytd-watch-flexy[is-two-columns_]:not([theater]) #secondary {
   overflow-y: auto !important;
   overscroll-behavior: contain;
   scrollbar-width: thin;
-}
-
-html.sc-side ytd-watch-flexy[is-two-columns_]:not([theater]) #player {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 5 !important;
-  background: var(--yt-spec-base-background, #fff);
 }
 
 /* ---- push: 페이지를 밀고 오른쪽에 고정 ---- */
