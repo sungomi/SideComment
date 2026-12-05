@@ -26,8 +26,7 @@ const getSecondary = () => $('ytd-watch-flexy #secondary-inner') || $('ytd-watch
 // 옮길 수 있는 부분들. 순서가 곧 탭 순서다.
 const PARTS = [
   { key: 'info', label: '영상정보', find: () => $('ytd-watch-flexy ytd-watch-metadata') },
-  // push 모드에서는 댓글이 ytd-watch-flexy 밖(body의 고정 패널)에 있으므로 거기부터 찾는다.
-  { key: 'comments', label: '댓글', find: () => $(`#${PUSH_ID} ytd-comments#comments`) || $('ytd-watch-flexy ytd-comments#comments') },
+  { key: 'comments', label: '댓글', find: () => $('ytd-watch-flexy ytd-comments#comments') },
   { key: 'videos', label: '영상', find: () => $('ytd-watch-flexy #related') },
 ];
 const COMMENTS = PARTS[1];
@@ -139,13 +138,14 @@ function sideMode() {
 // ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------
 
 function pushMode() {
-  if (!COMMENTS.find()) return false;
+  const flexy = getFlexy();
+  if (!flexy || !COMMENTS.find()) return false;
 
+  // 고정 패널이지만 반드시 ytd-watch-flexy 안에 둔다. 밖(body)에 두면 댓글이 보내는
+  // 불러오기 요청 이벤트가 유튜브 앱까지 올라가지 못해 댓글이 끝없이 로딩만 한다.
   let panel = document.getElementById(PUSH_ID);
-  if (!panel) {
-    panel = buildCommentPanel(PUSH_ID);
-    document.body.appendChild(panel);
-  }
+  if (!panel) panel = buildCommentPanel(PUSH_ID);
+  if (panel.parentElement !== flexy) flexy.appendChild(panel);
   root.classList.add('sc-push');
   sizePush(true);
   return capture(COMMENTS, panel.querySelector('.sc-body'));
