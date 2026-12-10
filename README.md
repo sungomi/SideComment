@@ -10,10 +10,11 @@
 </p>
 
 <p align="center">
-  <a href="https://chromewebstore.google.com/search/SideComment"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-Add%20to%20Chrome-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Add to Chrome"></a>
+  <a href="https://chromewebstore.google.com/detail/sidecomment/ndnebfffcedihgppkjjmgbmfdmiacnbo"><img src="https://img.shields.io/badge/Chrome%20Web%20Store-Add%20to%20Chrome-4285F4?style=for-the-badge&logo=googlechrome&logoColor=white" alt="Add to Chrome"></a>
 </p>
 
 <p align="center">
+  <a href="https://chromewebstore.google.com/detail/sidecomment/ndnebfffcedihgppkjjmgbmfdmiacnbo"><img src="https://img.shields.io/chrome-web-store/v/ndnebfffcedihgppkjjmgbmfdmiacnbo?style=flat-square&label=version&color=4285F4" alt="Chrome Web Store version"></a>
   <img src="https://img.shields.io/badge/Manifest-V3-34A853?style=flat-square" alt="Manifest V3">
   <img src="https://img.shields.io/badge/language-English%20%7C%20%ED%95%9C%EA%B5%AD%EC%96%B4-FBBC04?style=flat-square" alt="English | 한국어">
   <a href="PRIVACY.md"><img src="https://img.shields.io/badge/data%20collected-none-EA4335?style=flat-square" alt="No data collected"></a>
@@ -85,7 +86,7 @@ Comments open automatically and stay docked on the right instead of popping up i
 
 ### How to use
 
-1. Install SideComment from the [**Chrome Web Store**](https://chromewebstore.google.com/search/SideComment).
+1. Install SideComment from the [**Chrome Web Store**](https://chromewebstore.google.com/detail/sidecomment/ndnebfffcedihgppkjjmgbmfdmiacnbo).
 2. Open any YouTube video. That's it.
 3. Click the toolbar icon (or **Off** on the comments panel) to turn it off. Everything goes back to where YouTube put it, and the icon shows an **OFF** badge.
 
@@ -158,7 +159,7 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창이 넓어지
 
 ### 사용법
 
-1. [**Chrome 웹 스토어**](https://chromewebstore.google.com/search/SideComment)에서 SideComment를 설치합니다.
+1. [**Chrome 웹 스토어**](https://chromewebstore.google.com/detail/sidecomment/ndnebfffcedihgppkjjmgbmfdmiacnbo)에서 SideComment를 설치합니다.
 2. 유튜브 영상을 엽니다. 끝입니다.
 3. 끄려면 툴바 아이콘(또는 댓글 패널의 **끄기**)을 누릅니다. 모든 것이 유튜브 원래 자리로 돌아가고, 아이콘에 **OFF** 표시가 붙습니다.
 
