@@ -44,13 +44,76 @@
   margin-top: 0;
 }
 
-/* ---- side: 유튜브 두 열일 때 오른쪽 열 맨 위 (추천 영상은 그 밑에 그대로) ---- */
-/* 높이는 content.js가 영상 높이에 맞춰 덮어쓴다. 아래 값은 영화관 모드 등에서 쓰는 기본값. */
+/* ---- side: 유튜브 두 열일 때 오른쪽 열의 [댓글 | 영상] 탭 패널 ---- */
+/* 높이는 content.js가 화면 아래 끝까지 맞춰 덮어쓴다. 아래 값은 영화관 모드에서 쓰는 기본값. */
 #sc-side {
   height: calc(100vh - var(--ytd-masthead-height, 56px) - 48px);
   min-height: 240px;
   margin-bottom: 16px;
   border-radius: 12px;
+}
+
+#sc-side .sc-header {
+  padding: 0 8px 0 0;
+  gap: 8px;
+}
+
+#sc-side .sc-tabbar {
+  display: flex;
+  flex: 1;
+  align-self: stretch;
+}
+
+#sc-side .sc-tab {
+  flex: 1;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  cursor: pointer;
+  font: 500 1.4rem/2rem Roboto, Arial, sans-serif;
+  color: var(--yt-spec-text-secondary, #888);
+}
+
+#sc-side .sc-tab + .sc-tab {
+  border-left: 1px solid var(--yt-spec-10-percent-layer, rgba(128, 128, 128, 0.3));
+}
+
+#sc-side .sc-tab:first-child {
+  border-top-left-radius: 12px;
+}
+
+#sc-side .sc-tab:hover {
+  background: var(--yt-spec-badge-chip-background, rgba(128, 128, 128, 0.1));
+}
+
+#sc-side .sc-tab.sc-active {
+  color: var(--yt-spec-text-primary, inherit);
+  border-bottom-color: var(--yt-spec-text-primary, currentColor);
+}
+
+/* 탭마다 따로 스크롤한다. */
+#sc-side .sc-body {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 0;
+}
+
+#sc-side .sc-pane {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 12px;
+}
+
+#sc-side .sc-pane[hidden] {
+  display: none;
+}
+
+#sc-side .sc-pane #related {
+  padding-top: 12px;
 }
 
 /* 왼쪽·오른쪽 열을 따로 스크롤한다. 페이지 전체는 움직이지 않고,

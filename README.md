@@ -40,7 +40,7 @@ SideComment keeps the video and the comments on one screen, and rearranges itsel
 
 #### 🖥️ Wide window: comments beside the video
 
-The comments sit at the top of the right column, exactly as tall as the video, with related videos below.
+The right column becomes one panel with **Comments · Videos** tabs, filling the screen from top to bottom. Switch between comments and related videos without losing your place in either.
 The left and right columns scroll separately, so reading comments never moves the video. Even the empty margins scroll the column next to them.
 
 #### ↔️ Medium window: comments pinned on the right
@@ -78,7 +78,7 @@ Comments open automatically and stay docked on the right instead of popping up i
 
 | Window | What you get |
 |---|---|
-| **Wide** | Comments beside the video, as tall as the video. Left and right scroll separately. |
+| **Wide** | **Comments · Videos** tabs beside the video. Left and right scroll separately. |
 | **Medium** | Page pushed aside, comments pinned on the right, video on top. |
 | **Narrow** | **Info · Comments · Videos** tabs right below the video. |
 | **Medium + theater mode** | Full-width video, comments in the tabs below it. |
@@ -113,7 +113,7 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창이 넓어지
 
 #### 🖥️ 넓은 창: 영상 옆에 댓글
 
-오른쪽 열 맨 위에 영상과 똑같은 높이로 댓글 패널이 붙고, 추천 영상은 그 밑에 있습니다.
+오른쪽 열이 **댓글 · 영상** 탭이 달린 패널 하나로 바뀌어 화면 위에서 아래까지 채웁니다. 댓글과 추천 영상을 탭으로 오가도 각자 보던 자리가 그대로 남습니다.
 왼쪽과 오른쪽이 따로 스크롤되어 댓글을 읽어도 영상은 그대로입니다. 양옆 빈 여백에서 스크롤해도 가까운 열이 움직입니다.
 
 #### ↔️ 중간 너비: 오른쪽에 댓글 고정
@@ -151,7 +151,7 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창이 넓어지
 
 | 창 너비 | 동작 |
 |---|---|
-| **넓은 창** | 영상 옆에 영상 높이만큼 댓글. 왼쪽·오른쪽 따로 스크롤 |
+| **넓은 창** | 영상 옆에 **댓글 · 영상** 탭 패널. 왼쪽·오른쪽 따로 스크롤 |
 | **중간 너비** | 페이지를 밀고 오른쪽에 댓글 고정, 영상은 위에 고정 |
 | **좁은 창** | 영상 바로 밑 **영상정보 · 댓글 · 영상** 탭 |
 | **중간 너비 + 영화관 모드** | 영상은 가로로 크게, 댓글은 바로 밑 탭 |

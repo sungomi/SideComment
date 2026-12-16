@@ -1,7 +1,8 @@
 // SideComment — 유튜브 영상을 보면서 댓글을 계속 볼 수 있게 한다.
 //
 // 일반 영상(/watch), 창 너비에 따라:
-//   - side : 유튜브가 두 열일 때. 댓글을 오른쪽 열 맨 위 패널로 옮긴다.
+//   - side : 유튜브가 두 열일 때. 오른쪽 열을 [댓글 | 영상] 탭 패널로 바꾸고
+//            댓글과 추천 영상을 그 안에 넣는다.
 //   - push : 유튜브가 한 열로 바뀌어도 PUSH_MIN 이상이면, 페이지를 왼쪽으로 밀고
 //            오른쪽에 고정 댓글 패널을 붙인다. 영상은 남은 너비에 맞춰 줄어든다.
 //   - tabs : 그보다 좁거나, 한 열에서 영화관 모드를 켜면 영상을 크게 두고
@@ -34,13 +35,14 @@ const PARTS = [
   { key: 'videos', label: t('tabVideos'), find: () => $('ytd-watch-flexy #related') },
 ];
 const COMMENTS = PARTS[1];
+const SIDE_PARTS = [PARTS[1], PARTS[2]]; // 넓은 화면 탭: 댓글, 영상
 
 let enabled = true;
-let activeTab = 'comments';
+let activeTab = 'comments'; // 좁은 화면 탭
+let sideTab = 'comments';   // 넓은 화면 탭
 let mode = 'none'; // 'none' | 'side' | 'push' | 'tabs'
 let retryTimer = null;
 let flexyObserver = null;
-let playerObserver = null; // side 모드: 영상 크기가 바뀌면 댓글 패널 높이를 맞춘다
 
 const isFullscreen = () => !!getFlexy()?.hasAttribute('fullscreen');
 const isTwoColumns = () => !!getFlexy()?.hasAttribute('is-two-columns_');
@@ -106,8 +108,6 @@ function releaseAll() {
   PARTS.forEach(release);
   ourRoots().forEach((r) => r.remove());
   root.classList.remove('sc-side');
-  playerObserver?.disconnect();
-  playerObserver = null;
   if (root.classList.contains('sc-push')) {
     root.classList.remove('sc-push');
     window.dispatchEvent(new Event('resize')); // 유튜브가 영상 크기를 다시 계산하게 한다.
@@ -116,6 +116,16 @@ function releaseAll() {
 }
 
 // ---- 댓글 패널 (side, push 공용) -------------------------------------------
+
+function buildOffButton() {
+  const close = document.createElement('button');
+  close.className = 'sc-close';
+  close.type = 'button';
+  close.title = t('turnOffTitle');
+  close.textContent = t('turnOff');
+  close.addEventListener('click', () => chrome.storage.local.set({ enabled: false }));
+  return close;
+}
 
 function buildCommentPanel(id) {
   const panel = document.createElement('div');
@@ -128,14 +138,7 @@ function buildCommentPanel(id) {
   const title = document.createElement('span');
   title.textContent = t('tabComments');
 
-  const close = document.createElement('button');
-  close.className = 'sc-close';
-  close.type = 'button';
-  close.title = t('turnOffTitle');
-  close.textContent = t('turnOff');
-  close.addEventListener('click', () => chrome.storage.local.set({ enabled: false }));
-
-  header.append(title, close);
+  header.append(title, buildOffButton());
 
   const body = document.createElement('div');
   body.className = 'sc-body';
@@ -144,28 +147,86 @@ function buildCommentPanel(id) {
   return panel;
 }
 
-// ---- side: 유튜브 두 열일 때 오른쪽 열 맨 위 -------------------------------
+// ---- side: 유튜브 두 열일 때 오른쪽 열을 [댓글 | 영상] 탭 패널로 -------------
+
+function buildSidePanel() {
+  const panel = document.createElement('div');
+  panel.id = SIDE_ID;
+  panel.className = 'sc-panel';
+
+  const header = document.createElement('div');
+  header.className = 'sc-header';
+
+  const bar = document.createElement('div');
+  bar.className = 'sc-tabbar';
+  bar.setAttribute('role', 'tablist');
+
+  const body = document.createElement('div');
+  body.className = 'sc-body';
+
+  for (const part of SIDE_PARTS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'sc-tab';
+    btn.dataset.key = part.key;
+    btn.setAttribute('role', 'tab');
+    btn.textContent = part.label;
+    btn.addEventListener('click', () => selectSideTab(part.key, true));
+    bar.appendChild(btn);
+
+    const pane = document.createElement('div');
+    pane.className = 'sc-pane';
+    pane.dataset.key = part.key;
+    pane.setAttribute('role', 'tabpanel');
+    body.appendChild(pane);
+  }
+
+  header.append(bar, buildOffButton());
+  panel.append(header, body);
+  return panel;
+}
+
+// 탭마다 스크롤 위치를 따로 기억해서, 오갈 때 보던 자리로 돌아온다.
+function selectSideTab(key, save) {
+  sideTab = key;
+  const panel = document.getElementById(SIDE_ID);
+  if (panel) {
+    panel.querySelectorAll('.sc-tab').forEach((b) => {
+      const on = b.dataset.key === key;
+      b.classList.toggle('sc-active', on);
+      b.setAttribute('aria-selected', on);
+    });
+    panel.querySelectorAll('.sc-pane').forEach((p) => {
+      const show = p.dataset.key === key;
+      if (!show && !p.hidden) p.dataset.scroll = p.scrollTop;
+      p.hidden = !show;
+      if (show) p.scrollTop = Number(p.dataset.scroll) || 0;
+    });
+  }
+  if (save) chrome.storage.local.set({ sideTab: key });
+}
 
 function sideMode() {
   const secondary = getSecondary();
   if (!secondary || !COMMENTS.find()) return false;
 
   let panel = document.getElementById(SIDE_ID);
-  if (!panel) panel = buildCommentPanel(SIDE_ID);
+  if (!panel) panel = buildSidePanel();
   if (panel.parentElement !== secondary) secondary.prepend(panel);
   root.classList.add('sc-side'); // 왼쪽·오른쪽 따로 스크롤 (styles.css)
 
-  // 댓글 패널 높이를 영상 높이에 맞춘다. 그래야 패널 밑에 추천 영상이 보이고,
-  // 패널 밖(오른쪽 열)에서 스크롤할 자리가 생긴다.
-  const player = $('ytd-watch-flexy #player');
-  if (player && !playerObserver) {
-    playerObserver = new ResizeObserver(sizeSide);
-    playerObserver.observe(player);
+  let all = true;
+  for (const part of SIDE_PARTS) {
+    const pane = panel.querySelector(`.sc-pane[data-key="${part.key}"]`);
+    if (!capture(part, pane)) all = false;
   }
+  selectSideTab(sideTab, false);
   sizeSide();
-
-  return capture(COMMENTS, panel.querySelector('.sc-body'));
+  return all;
 }
+
+// 지금 보이는 탭의 스크롤 영역.
+const sidePane = () => document.querySelector(`#${SIDE_ID} .sc-pane:not([hidden])`);
 
 // 두 열 바깥 여백에서 휠을 굴려도 가까운 열이 스크롤되게 한다.
 // (#columns 밖 빈 곳은 스크롤할 대상이 없어서 휠이 그냥 버려진다)
@@ -178,19 +239,23 @@ function sideWheel(e) {
   const primary = $('ytd-watch-flexy #primary');
   const secondary = getSecondary();
   if (!primary || !secondary) return;
-  const target = e.clientX >= secondary.getBoundingClientRect().left ? secondary : primary;
+  // 오른쪽 여백이면 오른쪽 패널에서 지금 보이는 탭을 스크롤한다.
+  const target = e.clientX >= secondary.getBoundingClientRect().left ? sidePane() || secondary : primary;
   const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * target.clientHeight : e.deltaY;
   target.scrollBy({ top: dy, behavior: 'instant' });
   e.preventDefault();
 }
 document.addEventListener('wheel', sideWheel, { passive: false });
 
+// 패널이 오른쪽 열 위에서 화면 아래 끝까지 딱 차도록 높이를 맞춘다.
 function sizeSide() {
   const panel = document.getElementById(SIDE_ID);
   if (!panel) return;
-  const h = $('ytd-watch-flexy #player')?.getBoundingClientRect().height || 0;
-  // 영화관 모드에서는 영상이 이 열 밖에 있어 높이가 0이다. 그때는 CSS 기본 높이를 쓴다.
-  panel.style.height = h > 0 ? `${Math.round(h)}px` : '';
+  // 영화관 모드에서는 열이 영상 밑에서 시작해 페이지와 함께 스크롤되므로 CSS 기본 높이를 쓴다.
+  if (isTheater()) return void (panel.style.height = '');
+  const col = $('ytd-watch-flexy #secondary');
+  const top = panel.getBoundingClientRect().top + window.scrollY + (col?.scrollTop || 0);
+  panel.style.height = `${Math.max(240, Math.round(window.innerHeight - top - 16))}px`;
 }
 
 // ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------
@@ -413,14 +478,16 @@ window.addEventListener('resize', () => {
     if (isShortsPage()) return sizeShorts();
     if (!isWatchPage() || isFullscreen()) return;
     if (mode !== wantedWatchMode()) return apply();
+    if (mode === 'side') sizeSide();
     if (mode === 'push') sizePush(false);
     if (mode === 'tabs') sizeTabs();
   });
 });
 
-chrome.storage.local.get(['enabled', 'activeTab']).then((saved) => {
+chrome.storage.local.get(['enabled', 'activeTab', 'sideTab']).then((saved) => {
   enabled = saved.enabled ?? true;
   if (PARTS.some((p) => p.key === saved.activeTab)) activeTab = saved.activeTab;
+  if (SIDE_PARTS.some((p) => p.key === saved.sideTab)) sideTab = saved.sideTab;
   apply();
 });
 
