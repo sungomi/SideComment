@@ -88,7 +88,7 @@ Comments open automatically and stay docked on the right instead of popping up i
 
 1. Install SideComment from the [**Chrome Web Store**](https://chromewebstore.google.com/detail/sidecomment/ndnebfffcedihgppkjjmgbmfdmiacnbo).
 2. Open any YouTube video. That's it.
-3. Click the toolbar icon (or **Off** on the comments panel) to turn it off. Everything goes back to where YouTube put it, and the icon shows an **OFF** badge.
+3. Click the toolbar icon to turn it off. Everything goes back to where YouTube put it, and the icon shows an **OFF** badge.
 
 The interface follows your browser language: Korean if your browser is in Korean, English otherwise.
 
@@ -161,7 +161,7 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창이 넓어지
 
 1. [**Chrome 웹 스토어**](https://chromewebstore.google.com/detail/sidecomment/ndnebfffcedihgppkjjmgbmfdmiacnbo)에서 SideComment를 설치합니다.
 2. 유튜브 영상을 엽니다. 끝입니다.
-3. 끄려면 툴바 아이콘(또는 댓글 패널의 **끄기**)을 누릅니다. 모든 것이 유튜브 원래 자리로 돌아가고, 아이콘에 **OFF** 표시가 붙습니다.
+3. 끄려면 툴바 아이콘을 누릅니다. 모든 것이 유튜브 원래 자리로 돌아가고, 아이콘에 **OFF** 표시가 붙습니다.
 
 화면 글자는 브라우저 언어를 따릅니다. 브라우저가 한국어면 한국어로, 그 밖에는 영어로 나옵니다.
 

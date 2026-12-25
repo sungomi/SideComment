@@ -22,13 +22,5 @@
   "tabVideos": {
     "message": "Videos",
     "description": "Tab that shows related videos."
-  },
-  "turnOff": {
-    "message": "Off",
-    "description": "Button in the comments panel that turns the extension off."
-  },
-  "turnOffTitle": {
-    "message": "Put comments back (click the toolbar icon to turn on again)",
-    "description": "Tooltip of the Off button."
   }
 }

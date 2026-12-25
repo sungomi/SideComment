@@ -32,7 +32,7 @@ const t = (key) => chrome.i18n.getMessage(key);
 const PARTS = [
   { key: 'info', label: t('tabInfo'), find: () => $('ytd-watch-flexy ytd-watch-metadata') },
   { key: 'comments', label: t('tabComments'), find: () => $('ytd-watch-flexy ytd-comments#comments') },
-  { key: 'videos', label: t('tabVideos'), find: () => $('ytd-watch-flexy #related') },
+  { key: 'videos', label: t('tabVideos'), find: () => $('ytd-watch-flexy #related:not(#related-skeleton *, .related-skeleton *)') },
 ];
 const COMMENTS = PARTS[1];
 const SIDE_PARTS = [PARTS[1], PARTS[2]]; // 넓은 화면 탭: 댓글, 영상
@@ -43,6 +43,7 @@ let sideTab = 'comments';   // 넓은 화면 탭
 let mode = 'none'; // 'none' | 'side' | 'push' | 'tabs'
 let retryTimer = null;
 let flexyObserver = null;
+let sideObserver = null; // side 모드: 재생목록·스크립트 등이 열리고 닫히면 패널 높이를 다시 맞춘다
 
 const isFullscreen = () => !!getFlexy()?.hasAttribute('fullscreen');
 const isTwoColumns = () => !!getFlexy()?.hasAttribute('is-two-columns_');
@@ -108,6 +109,8 @@ function releaseAll() {
   PARTS.forEach(release);
   ourRoots().forEach((r) => r.remove());
   root.classList.remove('sc-side');
+  sideObserver?.disconnect();
+  sideObserver = null;
   if (root.classList.contains('sc-push')) {
     root.classList.remove('sc-push');
     window.dispatchEvent(new Event('resize')); // 유튜브가 영상 크기를 다시 계산하게 한다.
@@ -116,16 +119,6 @@ function releaseAll() {
 }
 
 // ---- 댓글 패널 (side, push 공용) -------------------------------------------
-
-function buildOffButton() {
-  const close = document.createElement('button');
-  close.className = 'sc-close';
-  close.type = 'button';
-  close.title = t('turnOffTitle');
-  close.textContent = t('turnOff');
-  close.addEventListener('click', () => chrome.storage.local.set({ enabled: false }));
-  return close;
-}
 
 function buildCommentPanel(id) {
   const panel = document.createElement('div');
@@ -138,7 +131,7 @@ function buildCommentPanel(id) {
   const title = document.createElement('span');
   title.textContent = t('tabComments');
 
-  header.append(title, buildOffButton());
+  header.append(title);
 
   const body = document.createElement('div');
   body.className = 'sc-body';
@@ -181,7 +174,7 @@ function buildSidePanel() {
     body.appendChild(pane);
   }
 
-  header.append(bar, buildOffButton());
+  header.append(bar);
   panel.append(header, body);
   return panel;
 }
@@ -198,7 +191,8 @@ function selectSideTab(key, save) {
     });
     panel.querySelectorAll('.sc-pane').forEach((p) => {
       const show = p.dataset.key === key;
-      if (!show && !p.hidden) p.dataset.scroll = p.scrollTop;
+      if (show === !p.hidden) return; // 바뀌는 게 없으면 스크롤도 건드리지 않는다.
+      if (!show) p.dataset.scroll = p.scrollTop;
       p.hidden = !show;
       if (show) p.scrollTop = Number(p.dataset.scroll) || 0;
     });
@@ -212,7 +206,13 @@ function sideMode() {
 
   let panel = document.getElementById(SIDE_ID);
   if (!panel) panel = buildSidePanel();
-  if (panel.parentElement !== secondary) secondary.prepend(panel);
+  // 추천 영상이 있던 자리에 둔다. 재생목록·실시간 채팅·스크립트는 유튜브가 그 위에 띄우므로
+  // 패널이 가리지 않는다.
+  if (panel.parentElement !== secondary) {
+    const related = PARTS[2].find();
+    if (related?.parentElement === secondary) related.before(panel);
+    else secondary.appendChild(panel);
+  }
   root.classList.add('sc-side'); // 왼쪽·오른쪽 따로 스크롤 (styles.css)
 
   let all = true;
@@ -221,6 +221,23 @@ function sideMode() {
     if (!capture(part, pane)) all = false;
   }
   selectSideTab(sideTab, false);
+
+  // 다른 영상으로 넘어가면 두 탭 모두 맨 위에서 시작한다.
+  const video = new URLSearchParams(location.search).get('v') || '';
+  if (panel.dataset.video !== video) {
+    panel.dataset.video = video;
+    panel.querySelectorAll('.sc-pane').forEach((p) => {
+      p.dataset.scroll = 0;
+      p.scrollTop = 0;
+    });
+  }
+
+  if (!sideObserver) {
+    sideObserver = new ResizeObserver(sizeSide);
+    for (const el of secondary.children) {
+      if (el !== panel && el.id !== 'related') sideObserver.observe(el);
+    }
+  }
   sizeSide();
   return all;
 }
@@ -231,16 +248,20 @@ const sidePane = () => document.querySelector(`#${SIDE_ID} .sc-pane:not([hidden]
 // 두 열 바깥 여백에서 휠을 굴려도 가까운 열이 스크롤되게 한다.
 // (#columns 밖 빈 곳은 스크롤할 대상이 없어서 휠이 그냥 버려진다)
 function sideWheel(e) {
-  if (!root.classList.contains('sc-side') || e.ctrlKey) return;
-  const flexy = $('ytd-watch-flexy');
-  if (!flexy || flexy.hasAttribute('theater') || !isTwoColumns()) return;
-  const t = e.target instanceof Element ? e.target : null;
-  if (!t || t.closest('#primary, #secondary, #masthead-container, ytd-popup-container, tp-yt-iron-dropdown, tp-yt-paper-dialog')) return;
+  if (!root.classList.contains('sc-side') || e.ctrlKey || isTheater() || !isTwoColumns()) return;
+  const el = e.target instanceof Element ? e.target : null;
+  if (!el) return;
+  // 오른쪽 열 안이라도 패널 옆 빈 틈이면 여백으로 본다.
+  const gap = el.matches('#secondary, #secondary-inner');
+  if (!gap && el.closest('#primary, #secondary, #masthead-container, ytd-popup-container, tp-yt-iron-dropdown, tp-yt-paper-dialog')) return;
   const primary = $('ytd-watch-flexy #primary');
-  const secondary = getSecondary();
-  if (!primary || !secondary) return;
-  // 오른쪽 여백이면 오른쪽 패널에서 지금 보이는 탭을 스크롤한다.
-  const target = e.clientX >= secondary.getBoundingClientRect().left ? sidePane() || secondary : primary;
+  const col = $('ytd-watch-flexy #secondary');
+  if (!primary || !col) return;
+  let target = primary;
+  if (e.clientX >= col.getBoundingClientRect().left) {
+    // 재생목록 등이 함께 떠서 열이 넘치면 열을, 아니면 지금 보이는 탭을 스크롤한다.
+    target = col.scrollHeight > col.clientHeight + 4 ? col : sidePane() || col;
+  }
   const dy = e.deltaMode === 1 ? e.deltaY * 40 : e.deltaMode === 2 ? e.deltaY * target.clientHeight : e.deltaY;
   target.scrollBy({ top: dy, behavior: 'instant' });
   e.preventDefault();
@@ -255,7 +276,7 @@ function sizeSide() {
   if (isTheater()) return void (panel.style.height = '');
   const col = $('ytd-watch-flexy #secondary');
   const top = panel.getBoundingClientRect().top + window.scrollY + (col?.scrollTop || 0);
-  panel.style.height = `${Math.max(240, Math.round(window.innerHeight - top - 16))}px`;
+  panel.style.height = `${Math.max(360, Math.round(window.innerHeight - top - 20))}px`;
 }
 
 // ---- push: 페이지를 밀고 오른쪽에 고정 패널 -------------------------------

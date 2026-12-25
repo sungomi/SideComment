@@ -16,11 +16,5 @@
   },
   "tabVideos": {
     "message": "영상"
-  },
-  "turnOff": {
-    "message": "끄기"
-  },
-  "turnOffTitle": {
-    "message": "댓글을 원래 자리로 (확장 아이콘을 누르면 다시 켜짐)"
   }
 }
