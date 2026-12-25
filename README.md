@@ -74,6 +74,11 @@ Comments open automatically and stay docked on the right instead of popping up i
   </tr>
 </table>
 
+#### 🔴 Live streams and playlists
+
+When a video has live chat or chat replay open, a **Chat** tab joins the others, so chat and comments no longer compete for space. Close the chat and the tab goes away.
+Playlists sit at the top of the **Videos** tab and fold with one click.
+
 ### At a glance
 
 | Window | What you get |
@@ -82,6 +87,7 @@ Comments open automatically and stay docked on the right instead of popping up i
 | **Medium** | Page pushed aside, comments pinned on the right, video on top. |
 | **Narrow** | **Info · Comments · Videos** tabs right below the video. |
 | **Medium + theater mode** | Full-width video, comments in the tabs below it. |
+| **Live stream or replay** | An extra **Chat** tab while the chat is open. |
 | **Shorts** | Comments open automatically, docked on the right. |
 
 ### How to use
@@ -147,6 +153,11 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창이 넓어지
   </tr>
 </table>
 
+#### 🔴 라이브와 재생목록
+
+실시간 채팅이나 채팅 다시보기가 열려 있으면 **채팅** 탭이 하나 더 생겨, 채팅과 댓글을 한자리에서 골라 봅니다. 채팅을 닫으면 탭도 사라집니다.
+재생목록은 **영상** 탭 맨 위에 들어가고, 한 번 눌러 접을 수 있습니다.
+
 ### 한눈에 보기
 
 | 창 너비 | 동작 |
@@ -155,6 +166,7 @@ SideComment는 영상과 댓글을 한 화면에 함께 두고, 창이 넓어지
 | **중간 너비** | 페이지를 밀고 오른쪽에 댓글 고정, 영상은 위에 고정 |
 | **좁은 창** | 영상 바로 밑 **영상정보 · 댓글 · 영상** 탭 |
 | **중간 너비 + 영화관 모드** | 영상은 가로로 크게, 댓글은 바로 밑 탭 |
+| **라이브·채팅 다시보기** | 채팅이 열려 있으면 **채팅** 탭 추가 |
 | **쇼츠** | 댓글 자동으로 열림, 오른쪽에 붙음 |
 
 ### 사용법
