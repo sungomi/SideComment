@@ -7,23 +7,5 @@
   },
   "actionTitle": {
     "message": "SideComment 켜기/끄기"
-  },
-  "tabInfo": {
-    "message": "영상정보"
-  },
-  "tabComments": {
-    "message": "댓글"
-  },
-  "tabVideos": {
-    "message": "영상"
-  },
-  "tabChat": {
-    "message": "채팅"
-  },
-  "playlist": {
-    "message": "재생목록"
-  },
-  "liveNoComments": {
-    "message": "라이브 중에는 댓글이 없을 수 있어요. 보통 방송이 끝나면 열려요."
   }
 }

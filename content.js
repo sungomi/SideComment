@@ -26,8 +26,27 @@ const isShortsPage = () => location.pathname.startsWith('/shorts/');
 const getFlexy = () => $('ytd-watch-flexy');
 const getSecondary = () => $('ytd-watch-flexy #secondary-inner') || $('ytd-watch-flexy #secondary');
 
-// 화면에 보이는 글자는 _locales/<언어>/messages.json에서 가져온다 (브라우저 언어에 맞춰짐).
-const t = (key) => chrome.i18n.getMessage(key);
+// 화면에 보이는 글자. chrome.i18n.getMessage는 빈 글자를 돌려줄 때가 있어서(탭 글자가 사라짐)
+// 여기에 직접 둔다. 이름과 설명처럼 크롬이 읽는 글자는 _locales에 있다.
+const TEXT = {
+  en: {
+    tabInfo: 'Info',
+    tabChat: 'Chat',
+    tabComments: 'Comments',
+    tabVideos: 'Videos',
+    liveNoComments: 'There may be no comments during a live stream. They usually open after it ends.',
+    playlist: 'Playlist',
+  },
+  ko: {
+    tabInfo: '영상정보',
+    tabChat: '채팅',
+    tabComments: '댓글',
+    tabVideos: '영상',
+    liveNoComments: '라이브 중에는 댓글이 없을 수 있어요. 보통 방송이 끝나면 열려요.',
+    playlist: '재생목록',
+  },
+};
+const t = (key) => TEXT[navigator.language.startsWith('ko') ? 'ko' : 'en'][key];
 
 // 옮길 수 있는 부분들.
 const PARTS = {

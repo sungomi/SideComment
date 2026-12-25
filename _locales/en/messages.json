@@ -10,29 +10,5 @@
   "actionTitle": {
     "message": "Turn SideComment on/off",
     "description": "Tooltip of the toolbar icon."
-  },
-  "tabInfo": {
-    "message": "Info",
-    "description": "Tab that shows the video title and description."
-  },
-  "tabComments": {
-    "message": "Comments",
-    "description": "Tab and panel title for comments."
-  },
-  "tabVideos": {
-    "message": "Videos",
-    "description": "Tab that shows related videos."
-  },
-  "tabChat": {
-    "message": "Chat",
-    "description": "Tab that shows the live chat or chat replay."
-  },
-  "playlist": {
-    "message": "Playlist",
-    "description": "Collapsible heading above the playlist in the Videos tab."
-  },
-  "liveNoComments": {
-    "message": "There may be no comments during a live stream. They usually open after it ends.",
-    "description": "Shown in the empty Comments tab while a stream is live."
   }
 }
